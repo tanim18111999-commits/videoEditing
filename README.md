@@ -1,235 +1,461 @@
-# AI Video Studio
+# AI-Powered Advertisement Video Production
 
-**AI-powered presenter video production system**  
-AI Video Studio is designed to turn presenter recordings, scripts, brand assets, and optional references into polished motion-graphics videos—with the presenter’s original identity, voice, expressions, and movement preserved.
+## Project Overview
 
-> **Project status:** This repository currently contains source media files only. The application, processing pipeline, and rendering workflow described below are the project specification and roadmap; they are not yet implemented. No AI processing or rendering is performed by the repository at this stage.
+This project is about producing **one professional advertisement video** using AI-assisted creative planning and programmatic video development.
 
-## Vision
+The goal is to recreate the visual quality, presentation style, motion graphics, typography, and overall production quality of the provided reference video, using the materials supplied by the user.
 
-Build a professional automated production system—not a generic AI video generator or a flattened template. AI should assist with transcription, analysis, story planning, and supporting asset creation. **Remotion** should provide deterministic composition and animation, and **FFmpeg** should handle media processing. Users retain control over creative choices and approve the result before final export.
+**Important:** This is a one-time video production project, NOT a video editing application, SaaS platform, or reusable video generation tool.
 
-The primary output is vertical social video (9:16), with a clean, modern, premium visual style: presenter-focused composition, bold typography, a restrained blue-and-white palette, thoughtful negative space, smooth motion, and clear visual hierarchy.
+The AI Coding Agent must analyze the reference video, understand the supplied materials, plan the scenes, write the necessary code, and render the final advertisement.
 
-## Goals
+## 1. Primary Objective
 
-- Ingest presenter video, an optional script, brand assets, fonts, and reference media.
-- Validate media and extract audio for transcription.
-- Produce Bengali- and English-capable transcripts, captions, and scene plans.
-- Identify key ideas and words, and propose useful visual directions and animation.
-- Generate independently composable supporting assets—not complete flattened scenes.
-- Support background removal or replacement while preserving the original presenter footage.
-- Compose presenter footage, text, graphics, captions, transitions, and audio with reusable React/Remotion components.
-- Provide an editable preview, project persistence, progress reporting, and verified MP4 export.
-- Keep AI providers, media processing, UI, and rendering modular so providers can be changed independently.
+Create a high-quality advertisement video using:
 
-## Planned technology
+- User-provided video footage.
+- Original photographs and images.
+- Logo and branding assets.
+- Written content and advertising information.
+- Voiceover or recorded presenter footage.
+- Reference video for visual inspiration.
 
-| Technology | Role |
+The final video should look professionally designed, with polished motion graphics, smooth transitions, attractive typography, and carefully arranged visual elements.
+
+The reference video is the primary visual direction. Do not assume its design style without examining its actual frames.
+
+## 2. Production Philosophy
+
+The entire video must be produced through coding.
+
+Do not depend on manually editing the video in applications such as:
+
+- Adobe After Effects
+- Adobe Premiere Pro
+- Adobe Illustrator
+- Canva
+- CapCut
+
+These applications must not be required for the production workflow.
+
+Instead, use code to create and control:
+
+- Video composition
+- Motion graphics
+- Typography
+- Text animations
+- Shapes and graphic elements
+- Backgrounds
+- Visual effects
+- Transitions
+- Captions and subtitles
+- Image animations
+- Presenter positioning
+- Scene timing
+- Final rendering
+
+AI should assist with creative decisions, content analysis, visual planning, and asset generation. The actual video composition must be implemented programmatically.
+
+## 3. Recommended Technology Stack
+
+### Core Development
+
+| Technology | Purpose |
 | --- | --- |
-| TypeScript and React | Application and reusable component architecture |
-| Remotion | Frame-based video composition, preview, and rendering |
-| Node.js | Backend orchestration and asynchronous processing jobs |
-| FFmpeg | Audio extraction, media normalization, and supporting media operations |
-| Whisper-compatible service | Speech recognition and timestamped transcription |
-| OpenAI API | Optional script analysis and storyboard planning |
-| Image generation provider | Optional, separately composable visual assets |
-| CSS and SVG | Interface styling, vector graphics, and typography |
-| PNG | Raster assets, including transparency where appropriate |
+| JavaScript / TypeScript | Main programming language |
+| React | Component-based video composition |
+| Remotion | Programmatic video creation |
+| HTML5 / CSS3 | Layout and visual styling |
+| SVG | Vector graphics and motion elements |
+| Canvas API | Custom graphical effects |
+| Node.js | Development and rendering environment |
+| FFmpeg | Video and audio processing |
 
-Provider integrations will be implemented through service modules. API credentials must remain server-side and must never be embedded in frontend bundles.
+### AI Integration
 
-## Production workflow
+| Technology | Purpose |
+| --- | --- |
+| OpenAI API | Script analysis, scene planning, creative direction |
+| Speech-to-Text API / Whisper | Voice transcription and timing |
+| Image Generation API | Creating additional visual assets when needed |
+| AI Background Removal / Segmentation | Separating the presenter from the background when required |
 
-1. **Create a project** — Provide a presenter recording and optionally a script, logo, brand colors, fonts, and reference images or video.
-2. **Validate and prepare media** — Check supported formats and audio presence; preserve source files; use FFmpeg for audio extraction and required normalization.
-3. **Transcribe** — Use a configured speech-recognition service to create Bengali or English transcript segments with timestamps where supported.
-4. **Plan scenes** — Analyze the transcript to identify main ideas, meaningful scene boundaries, emphasized words, visual opportunities, and suitable animation. Avoid creating scenes only to increase animation frequency.
-5. **Review the storyboard** — Validate structured output and allow the user to edit the plan before asset generation or rendering.
-6. **Generate supporting assets** — Create independent icons, illustrations, graphics, or backgrounds with a consistent visual direction and brand palette. Use real text rendering for captions and typography; do not rely on image generation to render text.
-7. **Prepare the presenter** — Allow a modular background-removal provider to support both green-screen and ordinary footage. Preserve the original recording and natural subject appearance.
-8. **Compose and preview** — Use reusable Remotion components for scenes, presenter placement, graphics, typography, captions, transitions, and audio. Provide an editable preview for approval.
-9. **Render and verify** — Render the selected export, verify that the output exists and is valid, then report completion. Never report success before validation.
+Choose the appropriate tools based on the actual production requirements. Do not add unnecessary dependencies.
 
-Long-running work should use a job-based, asynchronous processing model with visible status, clear errors, and retryable failed steps. Completed steps and project data should be retained when later stages fail.
+## 4. Reference Video Analysis
 
-## Storyboard data model
+Before writing the production code, carefully analyze the supplied reference video.
 
-A storyboard should be represented as validated structured data. The following is an illustrative shape, not a claim that a generator currently exists:
+Study:
 
-```json
-{
-  "project": "ai-video-studio",
-  "scenes": [
-    {
-      "id": "scene-01",
-      "start": 0,
-      "end": 5,
-      "dialogue": "আপনার ভিডিওকে আরও আকর্ষণীয় করুন।",
-      "highlight_words": ["আকর্ষণীয়"],
-      "visual_direction": "Presenter with bold animated typography",
-      "graphics": [
-        {
-          "type": "decorative",
-          "description": "Modern floating geometric elements"
-        }
-      ],
-      "animation": {
-        "type": "text-reveal",
-        "intensity": "medium"
-      },
-      "transition": "smooth-slide"
-    }
-  ]
-}
+1. Overall visual composition.
+2. Video aspect ratio and resolution.
+3. Scene structure and pacing.
+4. Typography and text placement.
+5. Animation styles.
+6. Transition techniques.
+7. Background treatments.
+8. Presenter positioning and movement.
+9. Color combinations.
+10. Use of photographs, illustrations, and graphic elements.
+11. Audio, music, and sound effects.
+12. Overall visual hierarchy.
+
+Extract representative frames from the reference video when necessary.
+
+Create a visual analysis document:
+
+`docs/reference-analysis.md`
+
+The document should describe the actual characteristics observed in the reference. Do not invent visual details or assume that every scene uses the same design treatment.
+
+The objective is to reproduce its visual language and production quality while creating original compositions for the supplied advertising content.
+
+## 5. User-Provided Materials
+
+The user will provide the materials required for the advertisement.
+
+Possible materials include:
+
+- Presenter footage.
+- Original photographs.
+- Logo files.
+- Brand colors.
+- Custom fonts.
+- Advertising copy.
+- Scripts.
+- Voice recordings.
+- Background images.
+- Reference videos.
+- Additional visual references.
+
+### Material Handling Rules
+
+- Prioritize original user-provided materials.
+- Never replace original photographs with unrelated AI-generated images.
+- Do not alter logos or important brand elements unnecessarily.
+- Preserve the authenticity of the presenter.
+- Maintain the original identity and appearance of supplied subjects.
+- Use AI-generated assets only when they add genuine value.
+- Keep all assets organized and reusable within the project.
+
+If essential information or materials are missing, ask the user instead of inventing them.
+
+## 6. Creative Planning Workflow
+
+Before implementation, complete the following stages.
+
+### Stage 1: Material Research
+
+Inspect all supplied files.
+
+Identify:
+
+- Available footage.
+- Image dimensions and quality.
+- Logo formats.
+- Available fonts.
+- Audio files.
+- Advertising information.
+- Reference video characteristics.
+
+Create:
+
+`docs/material-analysis.md`
+
+### Stage 2: Script Analysis
+
+Analyze the advertising script.
+
+Identify:
+
+- Main advertising message.
+- Target audience.
+- Important information.
+- Emotional moments.
+- Calls to action.
+- Key phrases requiring visual emphasis.
+
+Do not change important facts or advertising claims without user approval.
+
+### Stage 3: Storyboard
+
+Divide the advertisement into individual scenes.
+
+For every scene, define:
+
+- Scene number.
+- Duration.
+- Purpose.
+- Voiceover or dialogue.
+- On-screen text.
+- Required assets.
+- Presenter position.
+- Background design.
+- Motion graphics.
+- Animation direction.
+- Transition to the next scene.
+
+Create:
+
+`docs/storyboard.md`
+
+### Stage 4: Visual Design System
+
+Establish a consistent visual system based on the reference video and supplied brand materials.
+
+Define:
+
+- Color palette.
+- Typography.
+- Font hierarchy.
+- Spacing system.
+- Graphic language.
+- Background treatments.
+- Animation principles.
+- Transition behavior.
+
+Create:
+
+`docs/design-system.md`
+
+## 7. Programmatic Video Development
+
+Build the advertisement as a collection of independent, reusable React/Remotion components.
+
+Example components:
+
+- `MainComposition`
+- `Scene01`
+- `Scene02`
+- `Scene03`
+- `PresenterLayer`
+- `BackgroundLayer`
+- `TypographyLayer`
+- `ImageLayer`
+- `ShapeLayer`
+- `MotionGraphics`
+- `CaptionLayer`
+- `TransitionLayer`
+- `AudioLayer`
+
+The exact component structure should be determined by the storyboard.
+
+### Animation Requirements
+
+Use code to implement:
+
+- Smooth entrance and exit animations.
+- Position and scale animations.
+- Opacity transitions.
+- Masking and reveal effects.
+- Kinetic typography.
+- Animated SVG graphics.
+- Shape transformations.
+- Image movement.
+- Layer-based compositions.
+- Scene transitions.
+- Timing synchronized with narration.
+
+Avoid excessive animation. Every movement should support the message and visual storytelling.
+
+### Presenter Footage
+
+The presenter must remain a real person from the original supplied footage.
+
+Do not replace the presenter with an AI avatar.
+
+Depending on the footage, use:
+
+- Original background footage.
+- Programmatic cropping and positioning.
+- Background removal.
+- Segmentation.
+- Masking.
+- Layered composition.
+
+Maintain natural appearance and appropriate proportions.
+
+## 8. Audio Production
+
+Use the supplied voiceover or original presenter audio whenever possible.
+
+Implement:
+
+- Audio synchronization.
+- Appropriate volume levels.
+- Noise reduction when necessary.
+- Background music.
+- Sound effects.
+- Audio fades.
+- Scene-based sound synchronization.
+
+Background music and sound effects must not overpower speech.
+
+Use only assets that are supplied by the user, properly licensed, or otherwise permitted for the intended use.
+
+## 9. Typography and Font Support
+
+Typography is a major part of the advertisement.
+
+Support:
+
+- Custom TTF and OTF fonts.
+- Bangla Unicode fonts.
+- English fonts.
+- Multiple font weights.
+- Text alignment.
+- Line spacing.
+- Letter spacing.
+- Responsive text sizing.
+
+Use the user's supplied fonts when available.
+
+Ensure Bangla text renders correctly. Check conjunct letters, vowel signs, punctuation, and line breaks.
+
+Do not convert Bangla Unicode text into an incompatible encoding.
+
+## 10. Project Structure
+
+Organize the project clearly.
+
+Suggested structure:
+
 ```
-
-The eventual implementation should validate the schema before rendering and handle invalid AI output through bounded correction and validation attempts. Invalid output must not silently become a successful storyboard.
-
-## Motion and composition
-
-The planned reusable animation set includes text reveal, word pop, scale and slide transitions, floating graphics, animated shapes and lines, mask reveal, blur transition, parallax motion, image reveal, and infographic animation. Components should use Remotion's frame-based APIs so animation is deterministic during rendering, and expose configurable duration, delay, position, scale, opacity, easing, direction, and intensity.
-
-Recommended default visual layer order:
-
-1. Background
-2. Decorative graphics
-3. Supporting visuals
-4. Presenter
-5. Typography
-6. Captions
-7. Overlays and effects
-8. Audio
-
-Layers should have independent timing and positioning, with composition order configurable where needed. The presenter remains the primary focus; graphics and text should support the spoken content without creating clutter.
-
-## Typography, captions, and audio
-
-- Support Bengali Unicode and English text with custom TTF/OTF font uploads, regular and bold weights, and correct Bengali conjunct shaping.
-- Provide responsive sizing, wrapping, alignment, line and character spacing, word highlighting, and text-reveal controls.
-- Render captions as actual text (HTML/CSS or SVG), synchronized to transcript timing; support sentence-level captions and word-level highlighting.
-- Preserve the presenter's original voice. Optional music and sound effects must be user-replaceable or disableable, properly licensed or user-provided, and mixed so they do not overpower speech.
-- Provide clear handling for missing audio, unavailable fonts, and text overflow.
-
-## Export defaults
-
-| Setting | Default |
-| --- | --- |
-| Resolution | 1080 × 1920 |
-| Aspect ratio | 9:16 |
-| Frame rate | 30 FPS |
-| Container | MP4 |
-| Video codec | H.264 |
-| Audio codec | AAC |
-| Color | Standard SDR |
-| Quality | High |
-
-Landscape and square output are future extensions. A render is complete only after the generated file has been checked.
-
-## Planned application areas
-
-- **Projects:** Create/open projects, recent work, processing status, and export history.
-- **Media input:** Presenter video, script, logo, fonts, brand settings, and reference assets.
-- **AI analysis:** Transcript review, scene boundaries, storyboard editing, and visual directions.
-- **Visual configuration:** Theme, brand colors, typography, presenter position, and animation intensity.
-- **Preview:** Video playback, scene navigation, render progress, and validation feedback.
-- **Export:** Resolution, frame rate, format, and final render controls.
-
-The application UI should be minimal and professional, with a dark or neutral surface, blue accent, consistent spacing, restrained rounded elements, and clear hierarchy. This UI theme is separate from the configurable visual theme of exported videos.
-
-## Proposed repository layout
-
-The structure may be adjusted as implementation evolves, while keeping AI services, media processing, UI, and rendering separate.
-
-```text
-.
+advertisement-video/
+│
 ├── public/
-│   ├── assets/                  # Graphics, icons, illustrations, backgrounds, fonts
-│   └── audio/                   # Licensed or user-provided sound assets
-├── input/                       # Local development media (not application source)
-├── output/                      # Previews and final renders (generated)
-├── projects/                    # Project data and references (generated/user data)
+│   ├── assets/
+│   │   ├── images/
+│   │   ├── videos/
+│   │   ├── audio/
+│   │   ├── logos/
+│   │   └── fonts/
+│   │
+│   └── generated/
+│
 ├── src/
-│   ├── app/
-│   ├── components/              # Presenter, typography, captions, graphics, audio
-│   ├── animations/
+│   ├── components/
+│   │   ├── Presenter/
+│   │   ├── Typography/
+│   │   ├── Graphics/
+│   │   ├── Transitions/
+│   │   └── Audio/
+│   │
 │   ├── scenes/
 │   ├── compositions/
-│   ├── templates/
-│   ├── ai/                       # Transcription, planning, assets, quality checks
-│   ├── media/                    # Extraction, background removal, processing
-│   ├── rendering/                # Remotion render and export orchestration
-│   └── utils/
-├── config/                       # Brand and video configuration
-├── .env.example
+│   ├── animations/
+│   ├── styles/
+│   └── index.ts
+│
+├── docs/
+│   ├── reference-analysis.md
+│   ├── material-analysis.md
+│   ├── storyboard.md
+│   └── design-system.md
+│
+├── output/
+│
 ├── package.json
 ├── tsconfig.json
 └── README.md
 ```
 
-Generated media, user uploads, and render outputs should not be committed unless there is a specific project need. Follow the repository's ignore and storage conventions as they are established.
+Modify the structure when necessary, but keep source code, assets, documentation, and rendered output organized.
 
-## Configuration and security
+## 11. Video Specifications
 
-No provider credentials are currently required by this source-media-only repository. When integrations are added, use environment variables on the server and commit only empty examples, for example:
+Use the reference video to determine the appropriate production format.
 
-```env
-OPENAI_API_KEY=
-IMAGE_GENERATION_API_KEY=
-BACKGROUND_REMOVAL_API_KEY=
-```
+If the user does not specify otherwise, use:
 
-Only add variables for providers that are actually implemented. Never commit `.env` files or expose secrets to browser code. Missing or invalid configuration should produce an actionable error and should not be represented as a successful AI result.
+| Specification | Default |
+| --- | --- |
+| Resolution | 1080 × 1920 |
+| Aspect Ratio | 9:16 |
+| Frame Rate | 30 FPS |
+| Format | MP4 |
+| Video Codec | H.264 |
+| Audio Codec | AAC |
+| Quality | High |
 
-## Development status and roadmap
+Do not force these defaults if the reference or intended advertising platform requires another format.
 
-This repository has not yet been initialized as a runnable React/TypeScript or Remotion application. Therefore there are currently no installation, development-server, test, or render commands to document. The following milestones define the intended implementation sequence:
+## 12. Preview and Quality Control
 
-### Phase 1 — Core video engine
+Before final rendering, create a preview.
 
-- Initialize React, TypeScript, and Remotion.
-- Build a vertical composition with presenter media, background, graphics, typography, and audio.
-- Implement foundational frame-based animations and MP4 rendering.
-- **Milestone:** Render a polished presenter-based video of approximately 20 seconds.
+Check:
 
-### Phase 2 — AI integration
+- Every scene against the storyboard.
+- Text spelling and accuracy.
+- Bangla font rendering.
+- Presenter visibility.
+- Image quality.
+- Animation smoothness.
+- Transition timing.
+- Audio synchronization.
+- Audio volume.
+- Video resolution.
+- Aspect ratio.
+- Unwanted blank frames.
+- Visual consistency.
 
-- Add speech recognition and transcript persistence.
-- Implement scene analysis and validated storyboard data.
-- Add synchronized captions and human review/editing.
-- **Milestone:** Generate a reviewable video plan from presenter footage.
+Fix all significant issues before producing the final video.
 
-### Phase 3 — AI visual assets
+Do not consider the project complete simply because the rendering process succeeds.
 
-- Integrate an image-generation provider behind a modular service.
-- Generate independently composable graphics and maintain visual consistency.
-- **Milestone:** Use generated supporting assets in reviewed compositions.
+## 13. Final Deliverables
 
-### Phase 4 — Presenter automation
+The project must produce:
 
-- Add a provider interface for background removal and replacement.
-- Support green-screen and ordinary backgrounds, positioning, scaling, and cropping.
-- **Milestone:** Prepare presenter footage for composition without regenerating the subject.
+1. Final advertisement video in MP4 format.
+2. Complete source code.
+3. All generated graphic assets.
+4. Storyboard documentation.
+5. Reference analysis.
+6. Design system documentation.
+7. Instructions for rendering the video again.
 
-### Phase 5 — End-to-end workflow
+Save the final rendered video inside:
 
-- Connect project management, asynchronous jobs, preview, quality checks, retries, and export verification.
-- **Milestone:** Produce a complete reviewable video from footage and script with minimal manual editing.
+`output/final-advertisement.mp4`
 
-After each milestone, test the work, verify an actual output, fix regressions, and update this documentation. Do not mark a feature complete when it is only a placeholder or simulated result.
+## 14. Development Rules for the AI Coding Agent
 
-## Reliability and quality requirements
+Follow these instructions strictly:
 
-The system should clearly handle unsupported formats, missing audio or assets, invalid credentials, rate limits, transcription and asset-generation failures, invalid storyboard data, rendering errors, and insufficient storage. Processing status should be visible; failed steps should be retryable without discarding completed work or project data.
+1. This is a single advertisement production project.
+2. Do not build a general-purpose video editor.
+3. Do not build a SaaS platform or video generation application.
+4. Do not create unnecessary user interfaces or dashboards.
+5. Do not use manually edited video templates.
+6. Implement the actual compositions and animations using code.
+7. Analyze the reference video before designing scenes.
+8. Use original user-provided materials as the primary assets.
+9. Never invent advertising facts, names, prices, dates, or claims.
+10. Keep the code modular and maintainable.
+11. Use the appropriate tools for each production task.
+12. Render and inspect the final output.
+13. Fix errors instead of hiding or ignoring them.
+14. Prioritize visual quality, storytelling, and professional execution.
 
-Before approval, validate:
+## 15. Definition of Success
 
-- Presenter visibility, natural appearance, synchronization, and crop.
-- Composition, spacing, color consistency, and restrained visual hierarchy.
-- Smooth, intentional motion and appropriate timing.
-- Bengali and English typography, conjunct rendering, spelling, caption timing, and overflow.
-- Requested dimensions, frame rate, valid MP4 output, audio/video synchronization, and referenced asset availability.
+The project is successful when the final advertisement:
 
-## Definition of done
+- Captures the visual quality and presentation style of the reference.
+- Uses the supplied materials accurately.
+- Has professional motion graphics and typography.
+- Presents information clearly.
+- Maintains smooth animation and transitions.
+- Has synchronized and balanced audio.
+- Looks polished and suitable for publication.
+- Is produced through code rather than manual editing software.
 
-The long-term product goal is for a user to create a project, upload real presenter footage, provide a script or request transcription, generate and edit a storyboard, create supporting graphics, configure presenter treatment and captions, preview the result, make adjustments, and export a verified professional MP4. Automation should reduce repetitive editing while preserving user approval and creative control.
+**Final Mission:**
+
+Analyze the reference video, research the supplied materials, develop a professional storyboard, implement every scene through code, and deliver one complete, polished advertisement video.
+
+Do not build a tool. Build the video.
